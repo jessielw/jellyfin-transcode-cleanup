@@ -8,10 +8,15 @@ until Jellyfin restarts. This plugin is a stopgap until that is fixed in Jellyfi
 
 ## Install
 
-1. Build it: `dotnet build src -c Release`
-2. Copy `Jellyfin.Plugin.TranscodeCleanup.dll` to `<jellyfin config>/plugins/TranscodeCleanup_0.1.0.0/`.
-   Use the `net10.0` build for Jellyfin 12.x and `net9.0` for 10.11.
+Needs Jellyfin 10.11 or 12.x.
+
+1. In Jellyfin, open Dashboard, Plugins, and add this repository:
+   `https://github.com/jessielw/jellyfin-transcode-cleanup/releases/latest/download/manifest.json`
+2. Install Transcode Cleanup from the catalog.
 3. Restart Jellyfin.
+
+Jellyfin picks the right build and installs updates itself. Versions ending in `.12` are for Jellyfin 12.x, `.10` for
+10.11.
 
 Deleting is **off** at first. Abandoned transcodes are only listed in the Jellyfin log. When the list looks right, turn
 deleting on under Dashboard, Plugins, Transcode Cleanup.
@@ -30,10 +35,22 @@ files that Jellyfin has no transcode for. If the player comes back, Jellyfin tra
 
 Jellyfin takes up to 10 minutes to notice that a player is gone, so expect up to about 20 minutes in total.
 
+## What it does not do
+
+It does not trim a transcode that is still being watched. Jellyfin's own "Delete segments" setting does that, but only
+until FFmpeg finishes. The rest stays until playback ends.
+
 ## Tested
 
 On Jellyfin 12.4 and 10.11.0 in Docker, with scripted players and software encoding: a vanished player's files were
 deleted, and a paused player and one that never reports playback kept theirs. Real player apps, hardware transcoding and
 Live TV have not been tested.
+
+Installing from a repository, and updating after moving a server from 10.11.0 to 12.4, were tested the same way.
+
+## Releasing
+
+Push a tag such as `v0.1.0`. GitHub Actions tests, builds both versions and publishes them with the manifest. To build
+the same files locally, run `python scripts/package.py 0.1.0`; they end up in `dist/`.
 
 GPL-3.0

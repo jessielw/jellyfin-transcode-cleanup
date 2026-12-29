@@ -1,0 +1,33 @@
+# Push a tag such as v0.1.0 to publish a release. Jellyfin reads manifest.json from the latest release.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test tests
+      - name: Package, keeping the versions already published
+        run: |
+          latest=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[].tagName')
+          if [ -n "$latest" ]; then
+            gh release download "$latest" --pattern manifest.json --output previous.json
+            python3 scripts/package.py "${GITHUB_REF_NAME#v}" previous.json
+          else
+            python3 scripts/package.py "${GITHUB_REF_NAME#v}"
+          fi
+      - run: gh release create "$GITHUB_REF_NAME" dist/*.zip dist/manifest.json --verify-tag --generate-notes
