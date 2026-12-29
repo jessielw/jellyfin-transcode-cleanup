@@ -1,0 +1,31 @@
+<div data-role="page" class="page type-interior pluginConfigurationPage" id="TranscodeCleanupPage" data-require="emby-input,emby-button,emby-checkbox">
+  <div data-role="content"><div class="content-primary">
+    <h2>Transcode Cleanup</h2>
+    <form id="TranscodeCleanupForm">
+      <label class="emby-checkbox-label"><input type="checkbox" is="emby-checkbox" id="DeleteFiles" /><span>Delete abandoned transcodes</span></label>
+      <div class="fieldDescription">When off, they are only listed in the Jellyfin log.</div>
+      <div class="inputContainer">
+        <input type="number" is="emby-input" id="SilentMinutes" min="5" max="1440" required label="Minutes of silence" />
+        <div class="fieldDescription">How long a player must be silent. Jellyfin itself takes up to 10 minutes longer to notice that one is gone.</div>
+      </div>
+      <button is="emby-button" type="submit" class="raised button-submit block"><span>Save</span></button>
+    </form>
+  </div></div>
+  <script>
+    (function () {
+      var id = 'c1b7a0c4-3f0e-4d0b-8f43-6a4c1a0d92e7', page = document.querySelector('#TranscodeCleanupPage');
+      page.addEventListener('pageshow', function () {
+        ApiClient.getPluginConfiguration(id).then(function (c) {
+          page.querySelector('#DeleteFiles').checked = c.DeleteFiles; page.querySelector('#SilentMinutes').value = c.SilentMinutes;
+        });
+      });
+      page.querySelector('form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        ApiClient.getPluginConfiguration(id).then(function (c) {
+          c.DeleteFiles = page.querySelector('#DeleteFiles').checked; c.SilentMinutes = Number(page.querySelector('#SilentMinutes').value);
+          return ApiClient.updatePluginConfiguration(id, c);
+        }).then(Dashboard.processPluginConfigurationUpdateResult);
+      });
+    })();
+  </script>
+</div>
