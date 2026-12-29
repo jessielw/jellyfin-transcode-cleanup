@@ -3,8 +3,7 @@
 Deletes finished transcodes whose player has disappeared.
 
 Jellyfin normally deletes a transcode's files about a minute after its player goes silent. When FFmpeg finishes the
-whole file first, that timer is lost. If the player then disappears (no network, crash, dead battery), the files stay
-until Jellyfin restarts. This plugin is a stopgap until that is fixed in Jellyfin.
+whole file first, that timer is lost. If the player then disappears (no network, crash, dead battery), the files stay until Jellyfin restarts (or the daily task is ran). This plugin is a stopgap until that is fixed in Jellyfin.
 
 ## Install
 
